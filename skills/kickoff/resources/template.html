@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{PROJECT_NAME}} · Project Kickoff Blueprint</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    /* Fallback styles so the blueprint remains clean and usable even without CDN access */
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .tab-btn {
+      padding: 0.5rem 0.9rem;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--text); background: #f1f5f9; }
+    .tab-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .viewport-frame-wrap {
+      display: flex;
+      justify-content: center;
+      background: repeating-linear-gradient(45deg, #f1f5f9, #f1f5f9 10px, #f8fafc 10px, #f8fafc 20px);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      padding: 1.25rem;
+      min-height: 620px;
+      overflow-x: auto;
+    }
+    .browser-shell {
+      width: 100%;
+      max-width: 100%;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.75rem;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      transition: width 0.25s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .browser-shell.vp-tablet { width: 768px; }
+    .browser-shell.vp-mobile { width: 390px; }
+    .browser-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.9rem;
+      background: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.75rem;
+      color: #64748b;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; }
+    .prototype-iframe {
+      width: 100%;
+      height: 600px;
+      border: 0;
+      background: #ffffff;
+    }
+    .stance-btn {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .stance-btn:hover { background: #f8fafc; }
+    .stance-btn.selected-approve { background: #dcfce7; border-color: #86efac; color: #166534; font-weight: 600; }
+    .stance-btn.selected-adjust { background: #fef3c7; border-color: #fcd34d; color: #92400e; font-weight: 600; }
+    .stance-btn.selected-question { background: #e0e7ff; border-color: #a5b4fc; color: #3730a3; font-weight: 600; }
+    .mermaid-box {
+      cursor: zoom-in;
+      overflow-x: auto;
+      padding: 1rem;
+      border-radius: 0.75rem;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+    }
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      z-index: 40;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .feedback-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(440px, 92vw);
+      height: 100vh;
+      background: #ffffff;
+      border-left: 1px solid var(--border);
+      box-shadow: -8px 0 30px rgba(15, 23, 42, 0.12);
+      z-index: 50;
+      transform: translateX(100%);
+      transition: transform 0.22s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .feedback-drawer.open { transform: translateX(0); }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      background: #ffffff;
+      border-radius: 1rem;
+      max-width: 92vw;
+      max-height: 88vh;
+      overflow: auto;
+      padding: 1.5rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 0.6rem 1.1rem;
+      border-radius: 0.6rem;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 70;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <!-- Sticky Top Navigation -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 text-white font-bold flex items-center justify-center text-sm">KB</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="project-title" class="text-base sm:text-lg font-bold text-slate-900">{{PROJECT_NAME}}</h1>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-medium">{{VERSION_TAG}}</span>
+          </div>
+          <p class="text-xs text-slate-500">{{PROJECT_TAGLINE}}</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 overflow-x-auto" aria-label="Blueprint Sections">
+        <button class="tab-btn active" data-tab="idea">💡 Vision & MVP</button>
+        <button class="tab-btn" data-tab="design">🎨 UI Prototype</button>
+        <button class="tab-btn" data-tab="tech">⚙️ Tech Stack</button>
+        <button class="tab-btn" data-tab="arch">🏗️ Architecture</button>
+        <button class="tab-btn" data-tab="roadmap">🗺️ Roadmap</button>
+      </nav>
+
+      <button id="open-feedback-btn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition cursor-pointer">
+        <span>📝 Review Feedback</span>
+        <span id="feedback-badge" class="px-1.5 py-0.5 text-xs rounded-full bg-blue-500 text-white">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- TAB 1: PROJECT VISION & MVP -->
+    <section id="tab-idea" class="tab-panel active space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">💡 Project Vision & Scope</h2>
+          <p class="text-sm text-slate-500">Define why we are building this, who it serves, and clear MVP boundaries.</p>
+        </div>
+        <button class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer" data-annotate="💡 Vision & MVP">
+          + Add Comment
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="card">
+          <h3 class="text-sm font-semibold text-blue-700 mb-2">Problem & Context</h3>
+          <p class="text-sm text-slate-700">{{PROBLEM_STATEMENT}}</p>
+        </div>
+        <div class="card">
+          <h3 class="text-sm font-semibold text-blue-700 mb-2">Target Users</h3>
+          <p class="text-sm text-slate-700">{{TARGET_USERS}}</p>
+        </div>
+        <div class="card">
+          <h3 class="text-sm font-semibold text-blue-700 mb-2">Core Value</h3>
+          <p class="text-sm text-slate-700">{{CORE_VALUE}}</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="text-base font-semibold text-slate-900 mb-3">MVP Scope Matrix</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div class="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200">
+            <div class="font-semibold text-emerald-800 mb-2">✅ P0 · Must-Have (MVP)</div>
+            <ul class="list-disc pl-5 space-y-1 text-emerald-900">
+              {{MVP_P0_ITEMS}}
+            </ul>
+          </div>
+          <div class="p-3.5 rounded-lg bg-amber-50 border border-amber-200">
+            <div class="font-semibold text-amber-800 mb-2">⏭️ P1 · Next Iterations</div>
+            <ul class="list-disc pl-5 space-y-1 text-amber-900">
+              {{MVP_P1_ITEMS}}
+            </ul>
+          </div>
+          <div class="p-3.5 rounded-lg bg-slate-100 border border-slate-200">
+            <div class="font-semibold text-slate-700 mb-2">🚫 Out of Scope</div>
+            <ul class="list-disc pl-5 space-y-1 text-slate-700">
+              {{MVP_OUT_ITEMS}}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INTERACTIVE UI PROTOTYPE -->
+    <section id="tab-design" class="tab-panel space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">🎨 UI Design & Interactive Prototype</h2>
+          <p class="text-sm text-slate-500">Prototypes run inside an isolated iframe — click around and test Desktop / Tablet / Mobile viewports.</p>
+        </div>
+        <button class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer" data-annotate="🎨 UI Prototype">
+          + Add Comment
+        </button>
+      </div>
+
+      <!-- Prototype Toolbar -->
+      <div class="card py-3 px-4 flex flex-wrap items-center justify-between gap-3">
+        <div id="proto-screen-pills" class="flex flex-wrap items-center gap-1.5">
+          <!-- Populated from PROTOTYPES config -->
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs">
+            <button class="vp-btn px-2.5 py-1 rounded-md bg-white text-slate-900 font-medium shadow-sm cursor-pointer" data-vp="desktop">🖥️ Desktop</button>
+            <button class="vp-btn px-2.5 py-1 rounded-md text-slate-600 cursor-pointer" data-vp="tablet">📱 Tablet</button>
+            <button class="vp-btn px-2.5 py-1 rounded-md text-slate-600 cursor-pointer" data-vp="mobile">📲 Mobile</button>
+          </div>
+          <button id="reload-proto-btn" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 cursor-pointer" title="Reload Prototype">↻ Reload</button>
+          <a id="open-proto-link" href="#" target="_blank" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 no-underline">↗ Open in Tab</a>
+        </div>
+      </div>
+
+      <!-- Isolated Prototype Viewport -->
+      <div class="viewport-frame-wrap">
+        <div id="browser-shell" class="browser-shell">
+          <div class="browser-bar">
+            <span class="dot" style="background:#ef4444;"></span>
+            <span class="dot" style="background:#f59e0b;"></span>
+            <span class="dot" style="background:#22c55e;"></span>
+            <span id="proto-url-label" class="ml-2 font-mono text-xs text-slate-500 truncate">prototypes/home.html</span>
+          </div>
+          <iframe id="prototype-frame" class="prototype-iframe" title="Interactive UI Prototype"></iframe>
+        </div>
+      </div>
+
+      <!-- Design Tokens -->
+      <div class="card">
+        <h3 class="text-base font-semibold text-slate-900 mb-3">Design Tokens & Visual System</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          {{DESIGN_TOKENS_HTML}}
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TECH STACK & TRADE-OFFS -->
+    <section id="tab-tech" class="tab-panel space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">⚙️ Tech Stack & Trade-offs</h2>
+          <p class="text-sm text-slate-500">Click any stance button to record your decision directly in the Review Feedback drawer.</p>
+        </div>
+        <button class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer" data-annotate="⚙️ Tech Stack">
+          + Add Comment
+        </button>
+      </div>
+
+      <div class="card overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
+              <th class="py-2.5 pr-4">Layer</th>
+              <th class="py-2.5 pr-4">Recommended</th>
+              <th class="py-2.5 pr-4">Alternatives</th>
+              <th class="py-2.5 pr-4">Rationale & Trade-offs</th>
+              <th class="py-2.5">Review Stance</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {{TECH_STACK_ROWS}}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: SYSTEM ARCHITECTURE -->
+    <section id="tab-arch" class="tab-panel space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">🏗️ System Design & Architecture</h2>
+          <p class="text-sm text-slate-500">Click any Mermaid diagram to zoom in fullscreen.</p>
+        </div>
+        <button class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer" data-annotate="🏗️ Architecture">
+          + Add Comment
+        </button>
+      </div>
+
+      <div class="card space-y-3">
+        <h3 class="text-base font-semibold text-slate-900">System Architecture</h3>
+        <div class="mermaid-box" data-zoomable>
+          <pre class="mermaid">
+{{ARCH_MERMAID}}
+          </pre>
+        </div>
+      </div>
+
+      <div class="card space-y-3">
+        <h3 class="text-base font-semibold text-slate-900">Core Sequence Flow</h3>
+        <div class="mermaid-box" data-zoomable>
+          <pre class="mermaid">
+{{SEQUENCE_MERMAID}}
+          </pre>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="card space-y-2">
+          <h3 class="text-base font-semibold text-slate-900">Data Model & API Contracts</h3>
+          <div class="text-sm text-slate-700 space-y-2">{{DATA_AND_API_HTML}}</div>
+        </div>
+        <div class="card space-y-2">
+          <h3 class="text-base font-semibold text-slate-900">Proposed Directory Structure</h3>
+          <pre class="text-xs bg-slate-900 text-slate-100 p-4 rounded-lg overflow-x-auto leading-relaxed">{{DIRECTORY_TREE}}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ROADMAP -->
+    <section id="tab-roadmap" class="tab-panel space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">🗺️ Implementation Roadmap</h2>
+          <p class="text-sm text-slate-500">Phased milestones to execute once this blueprint is approved.</p>
+        </div>
+        <button class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer" data-annotate="🗺️ Roadmap">
+          + Add Comment
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        {{ROADMAP_HTML}}
+      </div>
+    </section>
+  </main>
+
+  <!-- Feedback Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="feedback-drawer" class="feedback-drawer" aria-label="Review Feedback Drawer">
+    <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+      <div>
+        <h2 class="font-bold text-slate-900">📝 Review Feedback</h2>
+        <p class="text-xs text-slate-500">Saved locally in your browser; copy Markdown to send back to your agent</p>
+      </div>
+      <button id="close-feedback-btn" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
+    </div>
+
+    <div class="p-4 border-b border-slate-200 bg-slate-50 space-y-2.5">
+      <select id="comment-section" class="w-full text-sm px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+        <option value="💡 Vision & MVP">💡 Vision & MVP</option>
+        <option value="🎨 UI Prototype">🎨 UI Prototype</option>
+        <option value="⚙️ Tech Stack">⚙️ Tech Stack</option>
+        <option value="🏗️ Architecture">🏗️ Architecture</option>
+        <option value="🗺️ Roadmap">🗺️ Roadmap</option>
+        <option value="📌 General">📌 General</option>
+      </select>
+      <textarea id="comment-input" rows="3" placeholder="Add feedback, questions, or requested changes..." class="w-full text-sm p-2.5 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+      <button id="add-comment-btn" class="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium cursor-pointer">
+        Add to Feedback List
+      </button>
+    </div>
+
+    <div id="feedback-list" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm">
+      <!-- Populated dynamically -->
+    </div>
+
+    <div class="p-4 border-t border-slate-200 bg-white flex items-center gap-2">
+      <button id="copy-markdown-btn" class="flex-1 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium cursor-pointer">
+        📋 Copy Markdown Feedback
+      </button>
+      <button id="clear-feedback-btn" class="px-3 py-2.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-600 text-sm cursor-pointer">
+        Clear
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mermaid Zoom Lightbox -->
+  <div id="lightbox" class="lightbox">
+    <div class="lightbox-inner">
+      <div class="flex justify-end mb-2">
+        <button id="close-lightbox-btn" class="text-xs px-2.5 py-1 rounded border border-slate-300 hover:bg-slate-100 cursor-pointer">Close (ESC)</button>
+      </div>
+      <div id="lightbox-content"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Copied to clipboard</div>
+
+  <script>
+    // === CONFIG: Update PROTOTYPES with your actual files under prototypes/ ===
+    const BLUEPRINT_CONFIG = {
+      projectName: "{{PROJECT_NAME}}",
+      storageKey: "kickoff_feedback_" + location.pathname + "_" + "{{PROJECT_SLUG}}",
+      prototypes: [
+        // Example: { id: "home", label: "Main Workspace", src: "prototypes/home.html" }
+        {{PROTOTYPES_JSON}}
+      ]
+    };
+
+    // === Tabs ===
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+    function activateTab(tabId) {
+      tabBtns.forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+      tabPanels.forEach(p => p.classList.toggle("active", p.id === "tab-" + tabId));
+      if (tabId === "arch" && window.mermaid) {
+        try { window.mermaid.run({ querySelector: "#tab-arch .mermaid" }); } catch (_) {}
+      }
+    }
+    tabBtns.forEach(btn => btn.addEventListener("click", () => activateTab(btn.dataset.tab)));
+
+    // === Prototype Switcher & Viewport ===
+    const pillsWrap = document.getElementById("proto-screen-pills");
+    const protoFrame = document.getElementById("prototype-frame");
+    const protoUrlLabel = document.getElementById("proto-url-label");
+    const openProtoLink = document.getElementById("open-proto-link");
+    const browserShell = document.getElementById("browser-shell");
+    let currentProtoSrc = "";
+
+    function selectPrototype(proto) {
+      currentProtoSrc = proto.src;
+      protoFrame.src = proto.src;
+      protoUrlLabel.textContent = proto.src;
+      openProtoLink.href = proto.src;
+      pillsWrap.querySelectorAll("button").forEach(b => {
+        const active = b.dataset.protoId === proto.id;
+        b.className = active
+          ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white cursor-pointer"
+          : "px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer";
+      });
+    }
+
+    if (BLUEPRINT_CONFIG.prototypes.length > 0) {
+      BLUEPRINT_CONFIG.prototypes.forEach((p, idx) => {
+        const btn = document.createElement("button");
+        btn.dataset.protoId = p.id;
+        btn.textContent = p.label;
+        btn.addEventListener("click", () => selectPrototype(p));
+        pillsWrap.appendChild(btn);
+        if (idx === 0) selectPrototype(p);
+      });
+    } else {
+      pillsWrap.innerHTML = '<span class="text-xs text-slate-400">No prototype screens configured yet</span>';
+    }
+
+    document.getElementById("reload-proto-btn").addEventListener("click", () => {
+      if (currentProtoSrc) protoFrame.src = currentProtoSrc + "?t=" + Date.now();
+    });
+
+    document.querySelectorAll(".vp-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".vp-btn").forEach(b => {
+          b.className = "vp-btn px-2.5 py-1 rounded-md text-slate-600 cursor-pointer";
+        });
+        btn.className = "vp-btn px-2.5 py-1 rounded-md bg-white text-slate-900 font-medium shadow-sm cursor-pointer";
+        browserShell.classList.remove("vp-tablet", "vp-mobile");
+        if (btn.dataset.vp === "tablet") browserShell.classList.add("vp-tablet");
+        if (btn.dataset.vp === "mobile") browserShell.classList.add("vp-mobile");
+      });
+    });
+
+    // === Mermaid & Zoom Lightbox ===
+    if (window.mermaid) {
+      window.mermaid.initialize({ startOnLoad: true, theme: "default", securityLevel: "loose" });
+    }
+    const lightbox = document.getElementById("lightbox");
+    const lightboxContent = document.getElementById("lightbox-content");
+    document.querySelectorAll("[data-zoomable]").forEach(box => {
+      box.addEventListener("click", () => {
+        const svg = box.querySelector("svg");
+        if (!svg) return;
+        lightboxContent.innerHTML = "";
+        const clone = svg.cloneNode(true);
+        clone.style.maxWidth = "none";
+        clone.style.minWidth = "720px";
+        lightboxContent.appendChild(clone);
+        lightbox.classList.add("open");
+      });
+    });
+    function closeLightbox() { lightbox.classList.remove("open"); }
+    document.getElementById("close-lightbox-btn").addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
+
+    // === Review Feedback State & Drawer ===
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(BLUEPRINT_CONFIG.storageKey)) || { comments: [], stances: {} };
+      } catch (_) {
+        return { comments: [], stances: {} };
+      }
+    }
+    let state = loadState();
+    function saveState() {
+      try { localStorage.setItem(BLUEPRINT_CONFIG.storageKey, JSON.stringify(state)); } catch (_) {}
+      renderFeedback();
+    }
+
+    const drawer = document.getElementById("feedback-drawer");
+    const backdrop = document.getElementById("drawer-backdrop");
+    const commentSection = document.getElementById("comment-section");
+    const commentInput = document.getElementById("comment-input");
+    const feedbackList = document.getElementById("feedback-list");
+    const feedbackBadge = document.getElementById("feedback-badge");
+
+    function openDrawer(section) {
+      if (section) commentSection.value = section;
+      drawer.classList.add("open");
+      backdrop.classList.add("open");
+      setTimeout(() => commentInput.focus(), 180);
+    }
+    function closeDrawer() {
+      drawer.classList.remove("open");
+      backdrop.classList.remove("open");
+    }
+    document.getElementById("open-feedback-btn").addEventListener("click", () => openDrawer());
+    document.getElementById("close-feedback-btn").addEventListener("click", closeDrawer);
+    backdrop.addEventListener("click", closeDrawer);
+    document.querySelectorAll("[data-annotate]").forEach(btn => {
+      btn.addEventListener("click", () => openDrawer(btn.dataset.annotate));
+    });
+
+    // Tech stack stance buttons: use data-tech-item="<name>" and data-stance="approve|adjust|question"
+    const STANCE_LABELS = { approve: "👍 Approve", adjust: "🔄 Adjust", question: "❓ Discuss" };
+    function syncStanceButtons() {
+      document.querySelectorAll("[data-tech-item]").forEach(btn => {
+        const item = btn.dataset.techItem;
+        const stance = btn.dataset.stance;
+        btn.classList.remove("selected-approve", "selected-adjust", "selected-question");
+        if (state.stances[item] === stance) {
+          btn.classList.add("selected-" + stance);
+        }
+      });
+    }
+    document.querySelectorAll("[data-tech-item]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const item = btn.dataset.techItem;
+        const stance = btn.dataset.stance;
+        if (state.stances[item] === stance) delete state.stances[item];
+        else state.stances[item] = stance;
+        syncStanceButtons();
+        saveState();
+      });
+    });
+
+    document.getElementById("add-comment-btn").addEventListener("click", () => {
+      const text = commentInput.value.trim();
+      if (!text) return;
+      state.comments.push({ id: Date.now(), section: commentSection.value, text });
+      commentInput.value = "";
+      saveState();
+    });
+
+    document.getElementById("clear-feedback-btn").addEventListener("click", () => {
+      state = { comments: [], stances: {} };
+      syncStanceButtons();
+      saveState();
+    });
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function renderFeedback() {
+      const stanceEntries = Object.entries(state.stances);
+      const total = state.comments.length + stanceEntries.length;
+      feedbackBadge.textContent = String(total);
+
+      if (total === 0) {
+        feedbackList.innerHTML = '<div class="text-center text-slate-400 py-10 text-xs">No comments or tech stances yet.<br/>Add a note above or click stance buttons in the Tech Stack tab.</div>';
+        return;
+      }
+
+      let html = "";
+      if (stanceEntries.length > 0) {
+        html += '<div class="space-y-1.5"><div class="text-xs font-semibold text-slate-500">Tech Stack Stances</div>';
+        stanceEntries.forEach(([item, stance]) => {
+          html += `<div class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+            <span><strong>${escapeHtml(item)}</strong>: ${STANCE_LABELS[stance] || stance}</span>
+            <button class="text-slate-400 hover:text-red-600 cursor-pointer" data-del-stance="${escapeHtml(item)}">Remove</button>
+          </div>`;
+        });
+        html += "</div>";
+      }
+
+      if (state.comments.length > 0) {
+        html += '<div class="space-y-2 mt-3"><div class="text-xs font-semibold text-slate-500">Review Comments</div>';
+        state.comments.forEach(c => {
+          html += `<div class="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1">
+            <div class="flex items-center justify-between text-xs text-slate-500">
+              <span class="font-medium text-blue-700">${escapeHtml(c.section)}</span>
+              <button class="text-slate-400 hover:text-red-600 cursor-pointer" data-del-comment="${c.id}">Delete</button>
+            </div>
+            <div class="text-slate-800 whitespace-pre-wrap">${escapeHtml(c.text)}</div>
+          </div>`;
+        });
+        html += "</div>";
+      }
+
+      feedbackList.innerHTML = html;
+      feedbackList.querySelectorAll("[data-del-comment]").forEach(b => {
+        b.addEventListener("click", () => {
+          const id = Number(b.dataset.delComment);
+          state.comments = state.comments.filter(c => c.id !== id);
+          saveState();
+        });
+      });
+      feedbackList.querySelectorAll("[data-del-stance]").forEach(b => {
+        b.addEventListener("click", () => {
+          delete state.stances[b.dataset.delStance];
+          syncStanceButtons();
+          saveState();
+        });
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    function buildMarkdownFeedback() {
+      const lines = [`## ${BLUEPRINT_CONFIG.projectName} · Blueprint Review Feedback`, ""];
+      const stanceEntries = Object.entries(state.stances);
+      if (stanceEntries.length > 0) {
+        lines.push("### ⚙️ Tech Stack Stances");
+        stanceEntries.forEach(([item, stance]) => {
+          lines.push(`- **${item}**: ${STANCE_LABELS[stance] || stance}`);
+        });
+        lines.push("");
+      }
+      if (state.comments.length > 0) {
+        const grouped = {};
+        state.comments.forEach(c => {
+          (grouped[c.section] = grouped[c.section] || []).push(c.text);
+        });
+        Object.entries(grouped).forEach(([sec, texts]) => {
+          lines.push(`### ${sec}`);
+          texts.forEach(t => lines.push(`- ${t.replace(/\n/g, "\n  ")}`));
+          lines.push("");
+        });
+      }
+      return lines.join("\n").trim();
+    }
+
+    document.getElementById("copy-markdown-btn").addEventListener("click", async () => {
+      const md = buildMarkdownFeedback();
+      try {
+        await navigator.clipboard.writeText(md);
+        showToast("Copied Markdown feedback — paste it back to your agent");
+      } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = md;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast("Copied Markdown feedback");
+      }
+    });
+
+    syncStanceButtons();
+    renderFeedback();
+  </script>
+</body>
+</html>
