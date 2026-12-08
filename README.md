@@ -22,6 +22,7 @@ A personal repository of reusable Agent Skills following the standard `SKILL.md`
 | Skill | Description |
 | :--- | :--- |
 | [`kickoff`](./skills/kickoff/SKILL.md) | Interactive project blueprint host: automatically finds a free local port and serves a zero-build blueprint website covering project vision/MVP, clickable UI design prototypes, tech stack trade-offs, Mermaid system architecture diagrams, and roadmap — with built-in in-page annotations and one-click Markdown feedback export. |
+| [`retro`](./skills/retro/SKILL.md) | Lightweight iteration retrospective: verifies proof of work, distills pitfalls and validated patterns, and routes minimal add/supersede/prune updates into persistent project files (`AGENTS.md`, `WORKFLOW.md`, or decision logs) without bloating global rules or adding inline code comments. |
 
 ## Installation & Sync
 
