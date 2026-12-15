@@ -1,0 +1,4 @@
+interface:
+  display_name: "Drive and R2 Sync"
+  short_description: "Preview and verify Drive backups and R2 publishing"
+  default_prompt: "Use $sync-gdrive-r2 to preview a media backup and check the public R2 allowlist."

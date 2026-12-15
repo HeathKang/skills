@@ -1,0 +1,4 @@
+interface:
+  display_name: "Music Download"
+  short_description: "Find and export selected musicdl tracks"
+  default_prompt: "Use $music-dl to find instrumental piano tracks for this edit."

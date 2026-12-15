@@ -41,3 +41,20 @@ This repository stores reusable Agent Skills following the standard `SKILL.md` f
   ./scripts/install.sh --target antigravity
   ./scripts/install.sh --target codex
   ```
+
+## Credential safety
+
+- Keep credentials in the user's configured client, keychain or runtime environment.
+  Never embed real values in skills, templates, examples, tests, command arguments,
+  filenames, Git metadata or generated artifacts. Use empty fields in sample configs.
+- Pass only required credentials to trusted tools. Avoid dumping environments,
+  auth files, raw HTTP exchanges, cookies, signed URLs or full exception payloads.
+  Redact before forwarding output to logs, other agents, or the user.
+- Keep runtime state outside the repository. Use private temporary directories
+  for sensitive intermediates. Review publish filters before uploading artifacts.
+- Run `python3 scripts/check_secrets.py --worktree` before staging and
+  `python3 scripts/check_secrets.py` after staging. Inspect the intended changes
+  for formats the scanner may miss. Fix findings without echoing secret values.
+- If a credential was exposed, stop sharing it, notify the owner privately with
+  the affected location and recommend revocation or rotation. Coordinate any
+  history cleanup with the owner.

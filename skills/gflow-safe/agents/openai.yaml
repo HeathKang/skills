@@ -1,0 +1,4 @@
+interface:
+  display_name: "Google Flow Safe"
+  short_description: "Pace Google Flow jobs and enforce cooldowns"
+  default_prompt: "Use $gflow-safe to check Flow status before starting an approved generation."
